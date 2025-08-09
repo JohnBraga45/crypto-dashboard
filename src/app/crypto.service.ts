@@ -190,8 +190,20 @@ export class CryptoService {
     // return this.http.get<any[]>(`${this.baseUrl}/search?query=${query}`);
   }
 
+  // Helper para verificar se localStorage está disponível
+  private isLocalStorageAvailable(): boolean {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage !== null;
+    } catch {
+      return false;
+    }
+  }
+
   // Métodos para Portfolio (usando localStorage)
   getPortfolio(): PortfolioItem[] {
+    if (!this.isLocalStorageAvailable()) {
+      return [];
+    }
     const portfolio = localStorage.getItem('crypto-portfolio');
     return portfolio ? JSON.parse(portfolio) : [];
   }
@@ -207,12 +219,18 @@ export class CryptoService {
     };
     
     portfolio.push(newItem);
-    localStorage.setItem('crypto-portfolio', JSON.stringify(portfolio));
+    if (this.isLocalStorageAvailable()) {
+      if (this.isLocalStorageAvailable()) {
+      localStorage.setItem('crypto-portfolio', JSON.stringify(portfolio));
+    }
+    }
   }
 
   removeFromPortfolio(id: string): void {
     const portfolio = this.getPortfolio().filter(item => item.id !== id);
-    localStorage.setItem('crypto-portfolio', JSON.stringify(portfolio));
+    if (this.isLocalStorageAvailable()) {
+      localStorage.setItem('crypto-portfolio', JSON.stringify(portfolio));
+    }
   }
 
   updatePortfolioPrices(): void {
@@ -233,6 +251,9 @@ export class CryptoService {
 
   // Métodos para Alertas de Preço
   getPriceAlerts(): PriceAlert[] {
+    if (!this.isLocalStorageAvailable()) {
+      return [];
+    }
     const alerts = localStorage.getItem('crypto-alerts');
     return alerts ? JSON.parse(alerts) : [];
   }
@@ -246,12 +267,16 @@ export class CryptoService {
     };
     
     alerts.push(newAlert);
-    localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    if (this.isLocalStorageAvailable()) {
+      localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    }
   }
 
   removePriceAlert(id: string): void {
     const alerts = this.getPriceAlerts().filter(alert => alert.id !== id);
-    localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    if (this.isLocalStorageAvailable()) {
+      localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    }
   }
 
   checkPriceAlerts(): PriceAlert[] {
@@ -274,7 +299,9 @@ export class CryptoService {
       }
     });
     
-    localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    if (this.isLocalStorageAvailable()) {
+      localStorage.setItem('crypto-alerts', JSON.stringify(alerts));
+    }
     return triggeredAlerts;
   }
 }
